@@ -1,265 +1,1087 @@
 <!doctype html>
 <html lang="fr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#eef1f6" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0f1420" media="(prefers-color-scheme: dark)">
-<title>Simulateur de moyenne</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#eef1f6;--card:#fff;--ink:#172033;--mut:#5b6579;--line:#d9dfea;--acc:#2f5bff;--on:#fff;--up:#0b8a5f;--down:#d0392f;--r:16px;--fd:"Bricolage Grotesque",system-ui,sans-serif;--fb:"Instrument Sans",system-ui,sans-serif}
-@media(prefers-color-scheme:dark){:root{--bg:#0f1420;--card:#171e2e;--ink:#e8ecf5;--mut:#9aa5bb;--line:#273049;--acc:#7d98ff;--on:#0f1420;--up:#3ecf99;--down:#ff7b72}}
-*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
-body{margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--fb);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;-webkit-tap-highlight-color:transparent}
-:focus-visible{outline:2px solid var(--acc);outline-offset:2px}[hidden]{display:none!important}
-h2{font:700 22px/1.2 var(--fd);margin:0 0 6px}.num{font-family:var(--fd);font-variant-numeric:tabular-nums}.mut{color:var(--mut)}small{font-size:13px}
-.up{color:var(--up)}.down,.er{color:var(--down)}.er{min-height:1.4em;margin:6px 0;font-size:14px}
-input,select{width:100%;min-height:48px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:16px}
-label{display:block;font-size:14px;color:var(--mut);margin-top:12px}label input,label select{margin-top:4px;color:var(--ink)}
-.btn{min-height:48px;padding:0 20px;border-radius:12px;background:var(--acc);color:var(--on);font-weight:600}
-.btn.alt,.ghost{background:none;border:1px solid var(--line);color:var(--ink)}.ghost{min-height:40px;padding:0 14px;border-radius:999px;font-size:14px;margin-top:10px}
-.login{max-width:420px;margin:0 auto;padding:10vh 20px 40px}.login .btn{width:100%;margin-top:14px}
-.chk{display:flex;gap:10px;align-items:center;margin-top:14px;font-size:15px;color:var(--ink)}.chk input{width:22px;min-height:22px;margin:0}
-.opts{display:grid;gap:8px;margin-top:12px}.opt{min-height:52px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;text-align:left;background:var(--card)}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:1040px;margin:0 auto;padding:14px}
-.top b{display:block;font:700 18px/1.2 var(--fd)}
-.wrap{max-width:1040px;margin:0 auto;padding:0 14px 96px}
-.sum{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;margin:0 -14px 8px;padding:8px 14px;background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
-.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.tabs::-webkit-scrollbar{display:none}
-.tab{flex:none;min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:999px;font-size:15px;background:var(--card)}
-.tab[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.avg{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-top:10px}
-.big{font-size:46px;line-height:1;font-weight:700}.chips{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
-.chip{padding:3px 10px;border-radius:999px;border:1px solid var(--line);font-size:13px;background:var(--card);font-weight:500}
-.chip.up,.chip.down{font-weight:600}
-.gauge{position:relative;height:10px;margin-top:12px;border-radius:6px;background:var(--line)}
-.gauge i{position:absolute;inset:0 auto 0 0;border-radius:6px;background:var(--acc);transition:width .25s}
-.gauge b{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--ink)}
-.gauge:after{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:2px solid var(--bg)}
-.sub{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin-bottom:10px;overflow:hidden}
-.sh{display:flex;align-items:center}.tg{flex:1;min-width:0;min-height:62px;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 6px 10px 14px;text-align:left}
-.nm{font-weight:600;overflow-wrap:anywhere}.sv{display:flex;flex-direction:column;align-items:flex-end;flex:none}.sa{font-size:24px;font-weight:700}.sa.low{color:var(--down)}
-.pill{flex:none;min-height:36px;margin-right:12px;padding:0 12px;border:1px solid var(--line);border-radius:999px;font-size:14px;color:var(--mut)}
-.rows{border-top:1px solid var(--line)}.pad{padding:10px 14px;margin:0}
-.row{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:58px;padding:10px 14px;text-align:left;border-top:1px solid var(--line)}.rows>.row:first-child{border-top:0}
-.row>span:first-child{min-width:0}.t{display:block;overflow-wrap:anywhere}.row small{display:block;color:var(--mut)}
-.rv{text-align:right;font-weight:700;flex:none}.rv small{font-family:var(--fb);font-weight:400}
-.row.sim{box-shadow:inset 4px 0 var(--acc)}.row.dim .t,.row.dim .rv{opacity:.45;text-decoration:line-through}
-.add{width:100%;min-height:52px;color:var(--acc);font-weight:600;border-top:1px solid var(--line)}
-.fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));min-height:54px;padding:0 22px;border-radius:27px;background:var(--acc);color:var(--on);font-weight:600;box-shadow:0 6px 20px rgba(20,30,70,.3)}
-dialog{border:0;padding:0;width:100%;max-width:100%;margin:auto 0 0;max-height:92dvh;border-radius:20px 20px 0 0;background:var(--card);color:var(--ink)}
-dialog::backdrop{background:rgba(8,12,24,.55)}dialog[open]{animation:up .2s ease-out}@keyframes up{from{transform:translateY(20px);opacity:0}}
-.si{padding:20px 20px calc(20px + env(safe-area-inset-bottom))}.g3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}
-.acts{display:grid;gap:8px;margin-top:10px}
-@media(min-width:640px){dialog{max-width:440px;margin:auto;border-radius:20px}.acts{grid-template-columns:1fr 1fr}.acts .btn:first-child{grid-column:1/-1}}
-@media(min-width:880px){.wrap{display:grid;grid-template-columns:340px 1fr;gap:24px;align-items:start}
-.sum{top:16px;margin:0;padding:18px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);-webkit-backdrop-filter:none;backdrop-filter:none}
-.tabs{flex-wrap:wrap}.big{font-size:56px}.avg{flex-direction:column;align-items:flex-start}.chips{justify-content:flex-start}.fab{right:max(32px,env(safe-area-inset-right))}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
-<section id="login" class="login">
-  <h2>Simulateur de moyenne</h2>
-  <p class="mut">Connecte-toi avec ton compte École Directe. Tes notes restent dans ton navigateur.</p>
-  <form id="lf">
-    <label>Identifiant<input id="u" autocomplete="username" autocapitalize="none" autocorrect="off" required></label>
-    <label>Mot de passe<input id="p" type="password" autocomplete="current-password" required></label>
-    <label class="chk"><input id="rm" type="checkbox" checked>Se souvenir de cet appareil</label>
-    <p class="er" id="le" role="alert"></p>
-    <button class="btn" id="go">Se connecter</button>
-  </form>
-  <div id="qcm" hidden></div>
-</section>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta
+      name="theme-color"
+      content="#eef1f6"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#0f1420"
+      media="(prefers-color-scheme: dark)"
+    />
+    <title>Simulateur de moyenne</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #eef1f6;
+        --card: #fff;
+        --ink: #172033;
+        --mut: #5b6579;
+        --line: #d9dfea;
+        --acc: #2f5bff;
+        --on: #fff;
+        --up: #0b8a5f;
+        --down: #d0392f;
+        --r: 16px;
+        --fd: "Bricolage Grotesque", system-ui, sans-serif;
+        --fb: "Instrument Sans", system-ui, sans-serif;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0f1420;
+          --card: #171e2e;
+          --ink: #e8ecf5;
+          --mut: #9aa5bb;
+          --line: #273049;
+          --acc: #7d98ff;
+          --on: #0f1420;
+          --up: #3ecf99;
+          --down: #ff7b72;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        -webkit-text-size-adjust: 100%;
+      }
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        background: var(--bg);
+        color: var(--ink);
+        font: 400 16px/1.45 var(--fb);
+        padding: env(safe-area-inset-top) env(safe-area-inset-right)
+          env(safe-area-inset-bottom) env(safe-area-inset-left);
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        cursor: pointer;
+        border: 0;
+        background: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      :focus-visible {
+        outline: 2px solid var(--acc);
+        outline-offset: 2px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      h2 {
+        font: 700 22px/1.2 var(--fd);
+        margin: 0 0 6px;
+      }
+      .num {
+        font-family: var(--fd);
+        font-variant-numeric: tabular-nums;
+      }
+      .mut {
+        color: var(--mut);
+      }
+      small {
+        font-size: 13px;
+      }
+      .up {
+        color: var(--up);
+      }
+      .down,
+      .er {
+        color: var(--down);
+      }
+      .er {
+        min-height: 1.4em;
+        margin: 6px 0;
+        font-size: 14px;
+      }
+      input,
+      select {
+        width: 100%;
+        min-height: 48px;
+        padding: 0 12px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--bg);
+        font-size: 16px;
+      }
+      label {
+        display: block;
+        font-size: 14px;
+        color: var(--mut);
+        margin-top: 12px;
+      }
+      label input,
+      label select {
+        margin-top: 4px;
+        color: var(--ink);
+      }
+      .btn {
+        min-height: 48px;
+        padding: 0 20px;
+        border-radius: 12px;
+        background: var(--acc);
+        color: var(--on);
+        font-weight: 600;
+      }
+      .btn.alt,
+      .ghost {
+        background: none;
+        border: 1px solid var(--line);
+        color: var(--ink);
+      }
+      .ghost {
+        min-height: 40px;
+        padding: 0 14px;
+        border-radius: 999px;
+        font-size: 14px;
+        margin-top: 10px;
+      }
+      .login {
+        max-width: 420px;
+        margin: 0 auto;
+        padding: 10vh 20px 40px;
+      }
+      .login .btn {
+        width: 100%;
+        margin-top: 14px;
+      }
+      .chk {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        margin-top: 14px;
+        font-size: 15px;
+        color: var(--ink);
+      }
+      .chk input {
+        width: 22px;
+        min-height: 22px;
+        margin: 0;
+      }
+      .opts {
+        display: grid;
+        gap: 8px;
+        margin-top: 12px;
+      }
+      .opt {
+        min-height: 52px;
+        padding: 10px 14px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        text-align: left;
+        background: var(--card);
+      }
+      .top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        max-width: 1040px;
+        margin: 0 auto;
+        padding: 14px;
+      }
+      .top b {
+        display: block;
+        font: 700 18px/1.2 var(--fd);
+      }
+      .wrap {
+        max-width: 1040px;
+        margin: 0 auto;
+        padding: 0 14px 96px;
+      }
+      .sum {
+        position: sticky;
+        top: env(safe-area-inset-top, 0px);
+        z-index: 5;
+        margin: 0 -14px 8px;
+        padding: 8px 14px;
+        background: color-mix(in srgb, var(--bg) 90%, transparent);
+        -webkit-backdrop-filter: blur(12px);
+        backdrop-filter: blur(12px);
+      }
+      .tabs {
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding-bottom: 2px;
+      }
+      .tabs::-webkit-scrollbar {
+        display: none;
+      }
+      .tab {
+        flex: none;
+        min-height: 40px;
+        padding: 0 16px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        font-size: 15px;
+        background: var(--card);
+      }
+      .tab[aria-pressed="true"] {
+        background: var(--ink);
+        color: var(--bg);
+        border-color: var(--ink);
+      }
+      .avg {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 10px;
+        margin-top: 10px;
+      }
+      .big {
+        font-size: 46px;
+        line-height: 1;
+        font-weight: 700;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 6px;
+      }
+      .chip {
+        padding: 3px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        font-size: 13px;
+        background: var(--card);
+        font-weight: 500;
+      }
+      .chip.up,
+      .chip.down {
+        font-weight: 600;
+      }
+      .gauge {
+        position: relative;
+        height: 10px;
+        margin-top: 12px;
+        border-radius: 6px;
+        background: var(--line);
+      }
+      .gauge i {
+        position: absolute;
+        inset: 0 auto 0 0;
+        border-radius: 6px;
+        background: var(--acc);
+        transition: width 0.25s;
+      }
+      .gauge b {
+        position: absolute;
+        top: -4px;
+        bottom: -4px;
+        width: 3px;
+        margin-left: -1.5px;
+        border-radius: 2px;
+        background: var(--ink);
+      }
+      .gauge:after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 0;
+        bottom: 0;
+        border-left: 2px solid var(--bg);
+      }
+      .sub {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--r);
+        margin-bottom: 10px;
+        overflow: hidden;
+      }
+      .sh {
+        display: flex;
+        align-items: center;
+      }
+      .tg {
+        flex: 1;
+        min-width: 0;
+        min-height: 62px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 6px 10px 14px;
+        text-align: left;
+      }
+      .nm {
+        font-weight: 600;
+        overflow-wrap: anywhere;
+      }
+      .sv {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        flex: none;
+      }
+      .sa {
+        font-size: 24px;
+        font-weight: 700;
+      }
+      .sa.low {
+        color: var(--down);
+      }
+      .pill {
+        flex: none;
+        min-height: 36px;
+        margin-right: 12px;
+        padding: 0 12px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        font-size: 14px;
+        color: var(--mut);
+      }
+      .rows {
+        border-top: 1px solid var(--line);
+      }
+      .pad {
+        padding: 10px 14px;
+        margin: 0;
+      }
+      .row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        min-height: 58px;
+        padding: 10px 14px;
+        text-align: left;
+        border-top: 1px solid var(--line);
+      }
+      .rows > .row:first-child {
+        border-top: 0;
+      }
+      .row > span:first-child {
+        min-width: 0;
+      }
+      .t {
+        display: block;
+        overflow-wrap: anywhere;
+      }
+      .row small {
+        display: block;
+        color: var(--mut);
+      }
+      .rv {
+        text-align: right;
+        font-weight: 700;
+        flex: none;
+      }
+      .rv small {
+        font-family: var(--fb);
+        font-weight: 400;
+      }
+      .row.sim {
+        box-shadow: inset 4px 0 var(--acc);
+      }
+      .row.dim .t,
+      .row.dim .rv {
+        opacity: 0.45;
+        text-decoration: line-through;
+      }
+      .add {
+        width: 100%;
+        min-height: 52px;
+        color: var(--acc);
+        font-weight: 600;
+        border-top: 1px solid var(--line);
+      }
+      .fab {
+        position: fixed;
+        right: max(16px, env(safe-area-inset-right));
+        bottom: max(16px, env(safe-area-inset-bottom));
+        min-height: 54px;
+        padding: 0 22px;
+        border-radius: 27px;
+        background: var(--acc);
+        color: var(--on);
+        font-weight: 600;
+        box-shadow: 0 6px 20px rgba(20, 30, 70, 0.3);
+      }
+      dialog {
+        border: 0;
+        padding: 0;
+        width: 100%;
+        max-width: 100%;
+        margin: auto 0 0;
+        max-height: 92dvh;
+        border-radius: 20px 20px 0 0;
+        background: var(--card);
+        color: var(--ink);
+      }
+      dialog::backdrop {
+        background: rgba(8, 12, 24, 0.55);
+      }
+      dialog[open] {
+        animation: up 0.2s ease-out;
+      }
+      @keyframes up {
+        from {
+          transform: translateY(20px);
+          opacity: 0;
+        }
+      }
+      .si {
+        padding: 20px 20px calc(20px + env(safe-area-inset-bottom));
+      }
+      .g3 {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr;
+        gap: 10px;
+      }
+      .acts {
+        display: grid;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      @media (min-width: 640px) {
+        dialog {
+          max-width: 440px;
+          margin: auto;
+          border-radius: 20px;
+        }
+        .acts {
+          grid-template-columns: 1fr 1fr;
+        }
+        .acts .btn:first-child {
+          grid-column: 1/-1;
+        }
+      }
+      @media (min-width: 880px) {
+        .wrap {
+          display: grid;
+          grid-template-columns: 340px 1fr;
+          gap: 24px;
+          align-items: start;
+        }
+        .sum {
+          top: 16px;
+          margin: 0;
+          padding: 18px;
+          background: var(--card);
+          border: 1px solid var(--line);
+          border-radius: var(--r);
+          -webkit-backdrop-filter: none;
+          backdrop-filter: none;
+        }
+        .tabs {
+          flex-wrap: wrap;
+        }
+        .big {
+          font-size: 56px;
+        }
+        .avg {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+        .chips {
+          justify-content: flex-start;
+        }
+        .fab {
+          right: max(32px, env(safe-area-inset-right));
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <section id="login" class="login">
+      <h2>Simulateur de moyenne</h2>
+      <p class="mut">
+        Connecte-toi avec ton compte École Directe. Tes notes restent dans ton
+        navigateur.
+      </p>
+      <form id="lf">
+        <label
+          >Identifiant<input
+            id="u"
+            autocomplete="username"
+            autocapitalize="none"
+            autocorrect="off"
+            required
+        /></label>
+        <label
+          >Mot de passe<input
+            id="p"
+            type="password"
+            autocomplete="current-password"
+            required
+        /></label>
+        <label class="chk"
+          ><input id="rm" type="checkbox" checked />Se souvenir de cet
+          appareil</label
+        >
+        <p class="er" id="le" role="alert"></p>
+        <button class="btn" id="go">Se connecter</button>
+      </form>
+      <div id="qcm" hidden></div>
+    </section>
 
-<div id="main" hidden>
-  <header class="top"><div><b id="who"></b><span class="mut" id="cls"></span></div><button class="ghost" id="out" style="margin:0">Déconnexion</button></header>
-  <div class="wrap"><aside class="sum" id="sum"></aside><section id="list"></section></div>
-  <button class="fab" data-a="new">Ajouter une note</button>
-</div>
-<dialog id="sheet"></dialog>
+    <div id="main" hidden>
+      <header class="top">
+        <div><b id="who"></b><span class="mut" id="cls"></span></div>
+        <button class="ghost" id="out" style="margin: 0">Déconnexion</button>
+      </header>
+      <div class="wrap">
+        <aside class="sum" id="sum"></aside>
+        <section id="list"></section>
+      </div>
+      <button class="fab" data-a="new">Ajouter une note</button>
+    </div>
+    <dialog id="sheet"></dialog>
 
-<script>
-const $=s=>document.querySelector(s),V='4.75.0';
-const S={token:'',gtk:'',P:'',cur:'',open:new Set(),st:{sim:[],ov:{},sc:{}}};
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const num=s=>parseFloat(String(s??'').replace(/\s/g,'').replace(',','.'));
-const f2=n=>isFinite(n)&&n!=null?n.toFixed(2).replace('.',','):'–';
-const f=n=>isFinite(n)?String(+n.toFixed(2)).replace('.',','):'–';
-const day=d=>d?d.split('-').reverse().slice(0,2).join('/'):'';
-const save=()=>localStorage.setItem('edsim:'+S.acc.id,JSON.stringify(S.st));
-const show=id=>{$('#login').hidden=id!=='login';$('#main').hidden=id!=='main'};
-const err=m=>$('#le').textContent=m||'';
+    <script>
+      const $ = (s) => document.querySelector(s),
+        V = "4.75.0";
+      const S = {
+        token: "",
+        gtk: "",
+        cookies: "",
+        twofa: "",
+        P: "",
+        cur: "",
+        open: new Set(),
+        st: { sim: [], ov: {}, sc: {} },
+      };
 
-/* ---------- API (via le proxy /api) ---------- */
-async function api(path,{data={},verbe='get',login}={}){
-  const h={'Content-Type':'application/x-www-form-urlencoded'};
-  if(S.token)h['X-Token']=S.token;if(S.gtk)h['X-Gtk']=S.gtk;
-  const r=await fetch('/api'+path+(login?`?v=${V}`:`?verbe=${verbe}&v=${V}`),{method:'POST',headers:h,body:'data='+encodeURIComponent(JSON.stringify(data))});
-  const t=r.headers.get('x-token');if(t)S.token=t;
-  const j=await r.json().catch(()=>({code:0,message:'Réponse invalide : le proxy /api est-il déployé ?'}));
-  if(j.token)S.token=j.token;
-  if(j.code===520||j.code===525){out('Session expirée, reconnecte-toi.');throw Error('expired')}
-  return j;
-}
-const login=(u,p,fa)=>api('/v3/login.awp',{login:1,data:{identifiant:u,motdepasse:p,isReLogin:false,uuid:'',...(fa.length?{fa}:{})}});
-const ask=(q,opts,msg='')=>new Promise(res=>{
-  $('#lf').hidden=true;const b=$('#qcm');b.hidden=false;
-  b.innerHTML=`<h2>Question de sécurité</h2><p>${esc(q)}</p><div class="opts">${opts.map(([,t],i)=>`<button class="opt" data-i="${i}">${esc(t)}</button>`).join('')}</div><p class="er">${esc(msg)}</p>`;
-  b.onclick=e=>{const o=e.target.closest('.opt');if(o){b.hidden=true;$('#lf').hidden=false;res(opts[o.dataset.i][0])}};
-});
-async function qcm(u,p){
-  const dec=s=>new TextDecoder().decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0)));let msg='';
-  for(;;){
-    const q=await api('/v3/connexion/doubleauth.awp');
-    if(q.code!==200)throw Error(q.message||'Question de sécurité indisponible');
-    const choix=await ask(dec(q.data.question),q.data.propositions.map(b=>[b,dec(b)]),msg);
-    const r=await api('/v3/connexion/doubleauth.awp',{verbe:'post',data:{choix}});
-    if(r.code===200){
-      const fa=[{cn:r.data.cn,cv:r.data.cv}];
-      if($('#rm').checked)localStorage.setItem('edfa:'+u,JSON.stringify(fa));
-      S.token='';return login(u,p,fa);
-    }
-    msg='Mauvaise réponse, réessaie.';
-  }
-}
-async function start(u,p){
-  S.token='';
-  const r=await fetch(`/api/v3/login.awp?gtk=1&v=${V}`);S.gtk=r.headers.get('x-gtk')||'';
-  if(!S.gtk)throw Error('Jeton GTK introuvable : vérifie que le proxy /api est bien déployé.');
-  let j=await login(u,p,JSON.parse(localStorage.getItem('edfa:'+u)||'[]'));
-  if(j.code===250)j=await qcm(u,p);
-  if(j.code!==200)throw Error(j.message||'Connexion refusée (code '+j.code+')');
-  const a=j.data.accounts[0];
-  if(a.typeCompte!=='E')throw Error('Connecte-toi avec un compte élève.');
-  const n=await api(`/v3/eleves/${a.id}/notes.awp`,{data:{anneeScolaire:''}});
-  if(n.code!==200)throw Error(n.message||'Notes indisponibles (code '+n.code+')');
-  $('#rm').checked?localStorage.setItem('edu',u):(localStorage.removeItem('edu'),localStorage.removeItem('edfa:'+u));
-  S.acc=a;S.data=n.data;init();
-}
-function out(m){S.token='';$('#p').value='';$('#qcm').hidden=true;$('#lf').hidden=false;show('login');err(m)}
+      function mergeCookies(...sets) {
+        const jar = new Map();
 
-/* ---------- Calcul ---------- */
-function init(){
-  const a=S.acc,per=S.data.periodes.filter(p=>!p.annuel);
-  S.notes=S.data.notes.map(n=>({id:'n'+n.id,k:n.codeMatiere+'|'+(n.codeSousMatiere||''),p:n.codePeriode,t:n.devoir,d:n.date,v:num(n.valeur),sur:num(n.noteSur)||20,coef:isNaN(num(n.coef))?1:num(n.coef),ns:!!n.nonSignificatif,raw:n.valeur,name:n.libelleMatiere}));
-  S.st={sim:[],ov:{},sc:{},...JSON.parse(localStorage.getItem('edsim:'+a.id)||'{}')};
-  const t=new Date().toISOString().slice(0,10);
-  const c=per.find(p=>p.dateDebut<=t&&t<=p.dateFin)||[...per].reverse().find(p=>S.notes.some(n=>n.p===p.codePeriode))||per[0];
-  S.cur=S.P=c?c.codePeriode:'';
-  $('#who').textContent=`${a.prenom} ${a.nom}`;$('#cls').textContent=a.profile?.classe?.libelle||'';
-  show('main');render();
-}
-function catalog(P){
-  const m=new Map();
-  S.data.periodes.filter(p=>P==='Y'||p.codePeriode===P).forEach(p=>(p.ensembleMatieres?.disciplines||[]).forEach(d=>{
-    if(!d.groupeMatiere)m.set(d.codeMatiere+'|'+(d.codeSousMatiere||''),{name:d.discipline,coef:isNaN(num(d.coef))?1:num(d.coef),off:num(d.moyenne)})}));
-  return m;
-}
-function calc(raw){
-  const P=S.P,st=raw?{sim:[],ov:{},sc:{}}:S.st;
-  const subs=new Map([...catalog(P)].map(([k,c])=>[k,{k,name:c.name,coef0:c.coef,coef:st.sc[k]??c.coef,off:c.off,rows:[]}]));
-  [...S.notes,...st.sim].filter(n=>P==='Y'||n.p===P).forEach(n=>{
-    if(!subs.has(n.k))subs.set(n.k,{k:n.k,name:n.name,coef0:1,coef:st.sc[n.k]??1,rows:[]});
-    const o=st.ov[n.id]||{},e={...n,v:o.v??n.v,sur:o.sur??n.sur,coef:o.coef??n.coef,off:o.off??n.ns,mod:Object.keys(o).length>0};
-    e.on=!e.off&&isFinite(e.v)&&e.coef>0&&e.sur>0;subs.get(n.k).rows.push(e);
-  });
-  let T=0,W=0;
-  subs.forEach(s=>{let a=0,b=0;s.rows.forEach(e=>{if(e.on){a+=e.v/e.sur*20*e.coef;b+=e.coef}});s.avg=b?a/b:null;if(s.avg!=null&&s.coef>0){T+=s.avg*s.coef;W+=s.coef}});
-  return{subs:[...subs.values()],avg:W?T/W:null};
-}
+        for (const set of sets) {
+          for (const cookie of String(set || "").split(/;\s*/)) {
+            const i = cookie.indexOf("=");
+            if (i > 0) {
+              jar.set(cookie.slice(0, i).trim(), cookie.trim());
+            }
+          }
+        }
 
-/* ---------- Affichage ---------- */
-const row=e=>`<button class="row ${e.sim?'sim':''} ${e.on?'':'dim'}" data-a="edit" data-id="${e.id}"><span><span class="t">${esc(e.t||'Note')}</span><small>${[day(e.d),e.sim&&'simulée',e.mod&&'modifiée',e.ns&&'non significative',!e.on&&isFinite(e.v)&&'exclue'].filter(Boolean).join(', ')}</small></span><span class="num rv">${isFinite(e.v)?`${f(e.v)}<small>/${f(e.sur)}</small>`:esc(e.raw||'–')}<small>coef ${f(e.coef)}</small></span></button>`;
-function render(){
-  const c=calc(),b=calc(true),bm=new Map(b.subs.map(s=>[s.k,s.avg]));
-  const per=S.data.periodes.filter(p=>!p.annuel),tabs=[...per.map(p=>[p.codePeriode,p.periode]),...(per.length>1?[['Y','Année']]:[])];
-  const ann=S.data.periodes.find(p=>S.P==='Y'?p.annuel:p.codePeriode===S.P),off=num(ann?.ensembleMatieres?.moyenneGenerale);
-  const d=c.avg!=null&&b.avg!=null?c.avg-b.avg:0,dirty=S.st.sim.length||Object.keys(S.st.ov).length||Object.keys(S.st.sc).length;
-  $('#sum').innerHTML=`<div class="tabs">${tabs.map(([k,l])=>`<button class="tab" aria-pressed="${k===S.P}" data-a="per" data-p="${esc(k)}">${esc(l)}</button>`).join('')}</div>
+        return [...jar.values()].join("; ");
+      }
+      const esc = (s) =>
+        String(s ?? "").replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[c],
+        );
+      const num = (s) =>
+        parseFloat(
+          String(s ?? "")
+            .replace(/\s/g, "")
+            .replace(",", "."),
+        );
+      const f2 = (n) =>
+        isFinite(n) && n != null ? n.toFixed(2).replace(".", ",") : "–";
+      const f = (n) =>
+        isFinite(n) ? String(+n.toFixed(2)).replace(".", ",") : "–";
+      const day = (d) =>
+        d ? d.split("-").reverse().slice(0, 2).join("/") : "";
+      const save = () =>
+        localStorage.setItem("edsim:" + S.acc.id, JSON.stringify(S.st));
+      const show = (id) => {
+        $("#login").hidden = id !== "login";
+        $("#main").hidden = id !== "main";
+      };
+      const err = (m) => ($("#le").textContent = m || "");
+
+      /* ---------- API (via le proxy /api) ---------- */
+      async function api(path, { data = {}, verbe = "get", login } = {}) {
+        const h = {
+          "Content-Type": "application/x-www-form-urlencoded",
+        };
+
+        if (S.token) h["X-Token"] = S.token;
+        if (S.gtk) h["X-Gtk"] = S.gtk;
+        if (S.cookies) h["X-Cookies"] = S.cookies;
+        if (S.twofa) h["2FA-Token"] = S.twofa;
+
+        const r = await fetch(
+          "/api" + path + (login ? `?v=${V}` : `?verbe=${verbe}&v=${V}`),
+          {
+            method: "POST",
+            headers: h,
+            body: "data=" + encodeURIComponent(JSON.stringify(data)),
+          },
+        );
+
+        // Récupération des éléments de session
+        const token = r.headers.get("x-token");
+        const gtk = r.headers.get("x-gtk");
+        const cookies = r.headers.get("x-cookies");
+        const twofa = r.headers.get("2fa-token");
+
+        if (token) S.token = token;
+        if (gtk) S.gtk = gtk;
+        if (cookies) S.cookies = mergeCookies(S.cookies, cookies);
+        if (twofa) S.twofa = twofa;
+
+        const j = await r.json().catch(() => ({
+          code: 0,
+          message: "Réponse invalide : le proxy /api est-il déployé ?",
+        }));
+
+        if (j.token) S.token = j.token;
+
+        if (j.code === 520 || j.code === 525) {
+          out("Session expirée, reconnecte-toi.");
+          throw Error("expired");
+        }
+
+        return j;
+      }
+      const login = (u, p, fa) =>
+        api("/v3/login.awp", {
+          login: 1,
+          data: {
+            identifiant: u,
+            motdepasse: p,
+            isReLogin: false,
+            uuid: "",
+            ...(fa.length ? { fa } : {}),
+          },
+        });
+      const ask = (q, opts, msg = "") =>
+        new Promise((res) => {
+          $("#lf").hidden = true;
+          const b = $("#qcm");
+          b.hidden = false;
+          b.innerHTML = `<h2>Question de sécurité</h2><p>${esc(q)}</p><div class="opts">${opts.map(([, t], i) => `<button class="opt" data-i="${i}">${esc(t)}</button>`).join("")}</div><p class="er">${esc(msg)}</p>`;
+          b.onclick = (e) => {
+            const o = e.target.closest(".opt");
+            if (o) {
+              b.hidden = true;
+              $("#lf").hidden = false;
+              res(opts[o.dataset.i][0]);
+            }
+          };
+        });
+      async function qcm(u, p) {
+        const dec = (s) =>
+          new TextDecoder().decode(
+            Uint8Array.from(atob(s), (c) => c.charCodeAt(0)),
+          );
+        let msg = "";
+        for (;;) {
+          const q = await api("/v3/connexion/doubleauth.awp");
+          if (q.code !== 200)
+            throw Error(q.message || "Question de sécurité indisponible");
+          const choix = await ask(
+            dec(q.data.question),
+            q.data.propositions.map((b) => [b, dec(b)]),
+            msg,
+          );
+          const r = await api("/v3/connexion/doubleauth.awp", {
+            verbe: "post",
+            data: { choix },
+          });
+          if (r.code === 200) {
+            const fa = [{ cn: r.data.cn, cv: r.data.cv }];
+            if ($("#rm").checked)
+              localStorage.setItem("edfa:" + u, JSON.stringify(fa));
+            S.token = "";
+            return login(u, p, fa);
+          }
+          msg = "Mauvaise réponse, réessaie.";
+        }
+      }
+      async function start(u, p) {
+        S.token = "";
+        S.gtk = "";
+        S.cookies = "";
+        S.twofa = "";
+
+        const r = await fetch(`/api/v3/login.awp?gtk=1&v=${V}`);
+
+        // Récupération du GTK et des cookies initiaux
+        S.gtk = r.headers.get("x-gtk") || "";
+        S.cookies = mergeCookies(r.headers.get("x-cookies"));
+
+        if (!S.gtk) {
+          throw Error(
+            "Jeton GTK introuvable : vérifie que le proxy /api est bien déployé.",
+          );
+        }
+
+        let j = await login(
+          u,
+          p,
+          JSON.parse(localStorage.getItem("edfa:" + u) || "[]"),
+        );
+
+        if (j.code === 250) j = await qcm(u, p);
+
+        if (j.code !== 200) {
+          throw Error(
+            (j.message || "Connexion refusée") + " (code " + j.code + ")",
+          );
+        }
+        const a = j.data.accounts[0];
+        if (a.typeCompte !== "E")
+          throw Error("Connecte-toi avec un compte élève.");
+        const n = await api(`/v3/eleves/${a.id}/notes.awp`, {
+          data: { anneeScolaire: "" },
+        });
+        if (n.code !== 200)
+          throw Error(n.message || "Notes indisponibles (code " + n.code + ")");
+        $("#rm").checked
+          ? localStorage.setItem("edu", u)
+          : (localStorage.removeItem("edu"),
+            localStorage.removeItem("edfa:" + u));
+        S.acc = a;
+        S.data = n.data;
+        init();
+      }
+      function out(m) {
+        S.token = "";
+        $("#p").value = "";
+        $("#qcm").hidden = true;
+        $("#lf").hidden = false;
+        show("login");
+        err(m);
+      }
+
+      /* ---------- Calcul ---------- */
+      function init() {
+        const a = S.acc,
+          per = S.data.periodes.filter((p) => !p.annuel);
+        S.notes = S.data.notes.map((n) => ({
+          id: "n" + n.id,
+          k: n.codeMatiere + "|" + (n.codeSousMatiere || ""),
+          p: n.codePeriode,
+          t: n.devoir,
+          d: n.date,
+          v: num(n.valeur),
+          sur: num(n.noteSur) || 20,
+          coef: isNaN(num(n.coef)) ? 1 : num(n.coef),
+          ns: !!n.nonSignificatif,
+          raw: n.valeur,
+          name: n.libelleMatiere,
+        }));
+        S.st = {
+          sim: [],
+          ov: {},
+          sc: {},
+          ...JSON.parse(localStorage.getItem("edsim:" + a.id) || "{}"),
+        };
+        const t = new Date().toISOString().slice(0, 10);
+        const c =
+          per.find((p) => p.dateDebut <= t && t <= p.dateFin) ||
+          [...per]
+            .reverse()
+            .find((p) => S.notes.some((n) => n.p === p.codePeriode)) ||
+          per[0];
+        S.cur = S.P = c ? c.codePeriode : "";
+        $("#who").textContent = `${a.prenom} ${a.nom}`;
+        $("#cls").textContent = a.profile?.classe?.libelle || "";
+        show("main");
+        render();
+      }
+      function catalog(P) {
+        const m = new Map();
+        S.data.periodes
+          .filter((p) => P === "Y" || p.codePeriode === P)
+          .forEach((p) =>
+            (p.ensembleMatieres?.disciplines || []).forEach((d) => {
+              if (!d.groupeMatiere)
+                m.set(d.codeMatiere + "|" + (d.codeSousMatiere || ""), {
+                  name: d.discipline,
+                  coef: isNaN(num(d.coef)) ? 1 : num(d.coef),
+                  off: num(d.moyenne),
+                });
+            }),
+          );
+        return m;
+      }
+      function calc(raw) {
+        const P = S.P,
+          st = raw ? { sim: [], ov: {}, sc: {} } : S.st;
+        const subs = new Map(
+          [...catalog(P)].map(([k, c]) => [
+            k,
+            {
+              k,
+              name: c.name,
+              coef0: c.coef,
+              coef: st.sc[k] ?? c.coef,
+              off: c.off,
+              rows: [],
+            },
+          ]),
+        );
+        [...S.notes, ...st.sim]
+          .filter((n) => P === "Y" || n.p === P)
+          .forEach((n) => {
+            if (!subs.has(n.k))
+              subs.set(n.k, {
+                k: n.k,
+                name: n.name,
+                coef0: 1,
+                coef: st.sc[n.k] ?? 1,
+                rows: [],
+              });
+            const o = st.ov[n.id] || {},
+              e = {
+                ...n,
+                v: o.v ?? n.v,
+                sur: o.sur ?? n.sur,
+                coef: o.coef ?? n.coef,
+                off: o.off ?? n.ns,
+                mod: Object.keys(o).length > 0,
+              };
+            e.on = !e.off && isFinite(e.v) && e.coef > 0 && e.sur > 0;
+            subs.get(n.k).rows.push(e);
+          });
+        let T = 0,
+          W = 0;
+        subs.forEach((s) => {
+          let a = 0,
+            b = 0;
+          s.rows.forEach((e) => {
+            if (e.on) {
+              a += (e.v / e.sur) * 20 * e.coef;
+              b += e.coef;
+            }
+          });
+          s.avg = b ? a / b : null;
+          if (s.avg != null && s.coef > 0) {
+            T += s.avg * s.coef;
+            W += s.coef;
+          }
+        });
+        return { subs: [...subs.values()], avg: W ? T / W : null };
+      }
+
+      /* ---------- Affichage ---------- */
+      const row = (e) =>
+        `<button class="row ${e.sim ? "sim" : ""} ${e.on ? "" : "dim"}" data-a="edit" data-id="${e.id}"><span><span class="t">${esc(e.t || "Note")}</span><small>${[day(e.d), e.sim && "simulée", e.mod && "modifiée", e.ns && "non significative", !e.on && isFinite(e.v) && "exclue"].filter(Boolean).join(", ")}</small></span><span class="num rv">${isFinite(e.v) ? `${f(e.v)}<small>/${f(e.sur)}</small>` : esc(e.raw || "–")}<small>coef ${f(e.coef)}</small></span></button>`;
+      function render() {
+        const c = calc(),
+          b = calc(true),
+          bm = new Map(b.subs.map((s) => [s.k, s.avg]));
+        const per = S.data.periodes.filter((p) => !p.annuel),
+          tabs = [
+            ...per.map((p) => [p.codePeriode, p.periode]),
+            ...(per.length > 1 ? [["Y", "Année"]] : []),
+          ];
+        const ann = S.data.periodes.find((p) =>
+            S.P === "Y" ? p.annuel : p.codePeriode === S.P,
+          ),
+          off = num(ann?.ensembleMatieres?.moyenneGenerale);
+        const d = c.avg != null && b.avg != null ? c.avg - b.avg : 0,
+          dirty =
+            S.st.sim.length ||
+            Object.keys(S.st.ov).length ||
+            Object.keys(S.st.sc).length;
+        $("#sum").innerHTML =
+          `<div class="tabs">${tabs.map(([k, l]) => `<button class="tab" aria-pressed="${k === S.P}" data-a="per" data-p="${esc(k)}">${esc(l)}</button>`).join("")}</div>
   <div class="avg"><div><div class="num big" aria-live="polite">${f2(c.avg)}</div><div class="mut">Moyenne générale simulée</div></div>
-  <div class="chips">${b.avg!=null?`<span class="chip">Sans simulation ${f2(b.avg)}</span>`:''}${Math.abs(d)>=.005?`<span class="chip ${d>0?'up':'down'}">${d>0?'+':'−'}${f2(Math.abs(d))}</span>`:''}${isFinite(off)?`<span class="chip">École Directe ${f2(off)}</span>`:''}</div></div>
-  ${c.avg!=null?`<div class="gauge" role="img" aria-label="Moyenne ${f2(c.avg)} sur 20"><i style="width:${c.avg*5}%"></i>${b.avg!=null?`<b style="left:${b.avg*5}%"></b>`:''}</div>`:''}
-  ${dirty?`<button class="ghost" data-a="reset">Tout réinitialiser</button>`:''}`;
-  $('#list').innerHTML=c.subs.map(s=>{
-    const o=S.open.has(s.k),sb=bm.get(s.k),ch=s.avg!=null&&sb!=null&&Math.abs(s.avg-sb)>=.005,k=esc(s.k);
-    return `<article class="sub"><div class="sh"><button class="tg" data-a="tog" data-k="${k}" aria-expanded="${o}"><span class="nm">${esc(s.name)}</span><span class="sv"><span class="num sa ${s.avg!=null&&s.avg<10?'low':''}">${f2(s.avg)}</span>${ch?`<small class="${s.avg>sb?'up':'down'}">${s.avg>sb?'+':'−'}${f2(Math.abs(s.avg-sb))}</small>`:''}</span></button><button class="pill" data-a="coef" data-k="${k}" aria-label="Modifier le coefficient de ${esc(s.name)}">coef ${f(s.coef)}</button></div>
-    ${o?`<div class="rows">${s.rows.sort((x,y)=>(y.d||'').localeCompare(x.d||'')).map(row).join('')||'<p class="mut pad">Aucune note sur cette période.</p>'}<button class="add" data-a="new" data-k="${k}">Ajouter une note</button></div>`:''}</article>`}).join('')||'<p class="mut">Aucune matière trouvée pour cette période.</p>';
-}
+  <div class="chips">${b.avg != null ? `<span class="chip">Sans simulation ${f2(b.avg)}</span>` : ""}${Math.abs(d) >= 0.005 ? `<span class="chip ${d > 0 ? "up" : "down"}">${d > 0 ? "+" : "−"}${f2(Math.abs(d))}</span>` : ""}${isFinite(off) ? `<span class="chip">École Directe ${f2(off)}</span>` : ""}</div></div>
+  ${c.avg != null ? `<div class="gauge" role="img" aria-label="Moyenne ${f2(c.avg)} sur 20"><i style="width:${c.avg * 5}%"></i>${b.avg != null ? `<b style="left:${b.avg * 5}%"></b>` : ""}</div>` : ""}
+  ${dirty ? `<button class="ghost" data-a="reset">Tout réinitialiser</button>` : ""}`;
+        $("#list").innerHTML =
+          c.subs
+            .map((s) => {
+              const o = S.open.has(s.k),
+                sb = bm.get(s.k),
+                ch =
+                  s.avg != null && sb != null && Math.abs(s.avg - sb) >= 0.005,
+                k = esc(s.k);
+              return `<article class="sub"><div class="sh"><button class="tg" data-a="tog" data-k="${k}" aria-expanded="${o}"><span class="nm">${esc(s.name)}</span><span class="sv"><span class="num sa ${s.avg != null && s.avg < 10 ? "low" : ""}">${f2(s.avg)}</span>${ch ? `<small class="${s.avg > sb ? "up" : "down"}">${s.avg > sb ? "+" : "−"}${f2(Math.abs(s.avg - sb))}</small>` : ""}</span></button><button class="pill" data-a="coef" data-k="${k}" aria-label="Modifier le coefficient de ${esc(s.name)}">coef ${f(s.coef)}</button></div>
+    ${
+      o
+        ? `<div class="rows">${
+            s.rows
+              .sort((x, y) => (y.d || "").localeCompare(x.d || ""))
+              .map(row)
+              .join("") ||
+            '<p class="mut pad">Aucune note sur cette période.</p>'
+          }<button class="add" data-a="new" data-k="${k}">Ajouter une note</button></div>`
+        : ""
+    }</article>`;
+            })
+            .join("") ||
+          '<p class="mut">Aucune matière trouvée pour cette période.</p>';
+      }
 
-/* ---------- Fenêtres de saisie ---------- */
-function note(id,k){
-  const subs=calc().subs,e=id&&subs.flatMap(s=>s.rows).find(r=>r.id===id),sh=$('#sheet');
-  k=k||[...S.open][0]||subs[0]?.k;
-  sh.innerHTML=`<form class="si" id="nf"><h2>${e?'Modifier la note':'Ajouter une note'}</h2>
-  ${e?`<p class="mut">${esc(e.name)}${e.sim?'':' : '+esc(e.t)}</p>`:`<label>Matière<select id="fk">${subs.map(s=>`<option value="${esc(s.k)}" ${s.k===k?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label>`}
-  <div class="g3"><label>Note<input id="fv" inputmode="decimal" value="${e&&isFinite(e.v)?f(e.v):''}" required></label><label>Sur<input id="fs" inputmode="decimal" value="${e?f(e.sur):20}" required></label><label>Coef<input id="fc" inputmode="decimal" value="${e?f(e.coef):1}" required></label></div>
-  ${!e||e.sim?`<label>Libellé (facultatif)<input id="ft" value="${e?esc(e.t):''}" placeholder="Ex. DS de maths"></label>`:''}
+      /* ---------- Fenêtres de saisie ---------- */
+      function note(id, k) {
+        const subs = calc().subs,
+          e = id && subs.flatMap((s) => s.rows).find((r) => r.id === id),
+          sh = $("#sheet");
+        k = k || [...S.open][0] || subs[0]?.k;
+        sh.innerHTML = `<form class="si" id="nf"><h2>${e ? "Modifier la note" : "Ajouter une note"}</h2>
+  ${e ? `<p class="mut">${esc(e.name)}${e.sim ? "" : " : " + esc(e.t)}</p>` : `<label>Matière<select id="fk">${subs.map((s) => `<option value="${esc(s.k)}" ${s.k === k ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select></label>`}
+  <div class="g3"><label>Note<input id="fv" inputmode="decimal" value="${e && isFinite(e.v) ? f(e.v) : ""}" required></label><label>Sur<input id="fs" inputmode="decimal" value="${e ? f(e.sur) : 20}" required></label><label>Coef<input id="fc" inputmode="decimal" value="${e ? f(e.coef) : 1}" required></label></div>
+  ${!e || e.sim ? `<label>Libellé (facultatif)<input id="ft" value="${e ? esc(e.t) : ""}" placeholder="Ex. DS de maths"></label>` : ""}
   <p class="er" id="fe" role="alert"></p>
-  <div class="acts"><button class="btn">${e?'Enregistrer':'Ajouter'}</button>
-  ${e&&!e.sim?`<button type="button" class="btn alt" data-a="toggle" data-id="${e.id}">${e.off?'Inclure dans la moyenne':'Exclure de la moyenne'}</button>`:''}
-  ${e&&e.sim?`<button type="button" class="btn alt" data-a="del" data-id="${e.id}">Supprimer</button>`:''}
-  ${e&&!e.sim&&e.mod?`<button type="button" class="btn alt" data-a="orig" data-id="${e.id}">Valeur d’origine</button>`:''}
+  <div class="acts"><button class="btn">${e ? "Enregistrer" : "Ajouter"}</button>
+  ${e && !e.sim ? `<button type="button" class="btn alt" data-a="toggle" data-id="${e.id}">${e.off ? "Inclure dans la moyenne" : "Exclure de la moyenne"}</button>` : ""}
+  ${e && e.sim ? `<button type="button" class="btn alt" data-a="del" data-id="${e.id}">Supprimer</button>` : ""}
+  ${e && !e.sim && e.mod ? `<button type="button" class="btn alt" data-a="orig" data-id="${e.id}">Valeur d’origine</button>` : ""}
   <button type="button" class="btn alt" data-a="close">Annuler</button></div></form>`;
-  sh.dataset.id=id||'';sh.showModal();
-}
-function coefSheet(k){
-  const s=calc().subs.find(x=>x.k===k),sh=$('#sheet');
-  sh.innerHTML=`<form class="si" id="cf"><h2>Coefficient de la matière</h2><p class="mut">${esc(s.name)}</p>
+        sh.dataset.id = id || "";
+        sh.showModal();
+      }
+      function coefSheet(k) {
+        const s = calc().subs.find((x) => x.k === k),
+          sh = $("#sheet");
+        sh.innerHTML = `<form class="si" id="cf"><h2>Coefficient de la matière</h2><p class="mut">${esc(s.name)}</p>
   <label>Coefficient<input id="fc" inputmode="decimal" value="${f(s.coef)}" required></label><p class="er" id="fe" role="alert"></p>
-  <div class="acts"><button class="btn">Enregistrer</button>${k in S.st.sc?`<button type="button" class="btn alt" data-a="csr" data-k="${esc(k)}">Valeur d’origine (${f(s.coef0)})</button>`:''}<button type="button" class="btn alt" data-a="close">Annuler</button></div></form>`;
-  sh.dataset.k=k;sh.showModal();
-}
-const done=()=>{save();$('#sheet').close();render()};
+  <div class="acts"><button class="btn">Enregistrer</button>${k in S.st.sc ? `<button type="button" class="btn alt" data-a="csr" data-k="${esc(k)}">Valeur d’origine (${f(s.coef0)})</button>` : ""}<button type="button" class="btn alt" data-a="close">Annuler</button></div></form>`;
+        sh.dataset.k = k;
+        sh.showModal();
+      }
+      const done = () => {
+        save();
+        $("#sheet").close();
+        render();
+      };
 
-$('#sheet').addEventListener('submit',ev=>{
-  ev.preventDefault();const sh=ev.currentTarget,id=sh.dataset.id,c=num($('#fc').value),bad=m=>($('#fe').textContent=m);
-  if(ev.target.id==='cf'){
-    if(!(c>=0))return bad('Entre un coefficient valide.');
-    const k=sh.dataset.k,s=calc().subs.find(x=>x.k===k);
-    c===s.coef0?delete S.st.sc[k]:S.st.sc[k]=c;return done();
-  }
-  const v=num($('#fv').value),s=num($('#fs').value);
-  if(!(v>=0)||!(s>0)||!(c>=0))return bad('Vérifie la note, le barème (supérieur à 0) et le coefficient.');
-  const sm=S.st.sim.find(n=>n.id===id);
-  if(sm)Object.assign(sm,{v,sur:s,coef:c,t:$('#ft').value.trim()||sm.t});
-  else if(id){
-    const n0=S.notes.find(n=>n.id===id),o={...S.st.ov[id]};
-    [['v',v],['sur',s],['coef',c]].forEach(([k,x])=>x===n0[k]?delete o[k]:o[k]=x);
-    Object.keys(o).length?S.st.ov[id]=o:delete S.st.ov[id];
-  }else{
-    const k=$('#fk').value;
-    S.st.sim.push({id:'s'+Date.now(),k,p:S.P==='Y'?S.cur:S.P,t:$('#ft').value.trim()||'Note simulée',d:new Date().toISOString().slice(0,10),v,sur:s,coef:c,ns:false,sim:true,name:calc().subs.find(x=>x.k===k).name});
-    S.open.add(k);
-  }
-  done();
-});
-$('#sheet').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
-document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-a]');if(!t)return;
-  const a=t.dataset.a,id=t.dataset.id,k=t.dataset.k;
-  if(a==='per'){S.P=t.dataset.p;render()}
-  else if(a==='tog'){S.open.has(k)?S.open.delete(k):S.open.add(k);render()}
-  else if(a==='new')note(null,k);
-  else if(a==='edit')note(id);
-  else if(a==='coef')coefSheet(k);
-  else if(a==='close')$('#sheet').close();
-  else if(a==='reset'){if(confirm('Effacer toute la simulation ?')){S.st={sim:[],ov:{},sc:{}};save();render()}}
-  else if(a==='toggle'){const r=calc().subs.flatMap(s=>s.rows).find(x=>x.id===id);S.st.ov[id]={...S.st.ov[id],off:!r.off};done()}
-  else if(a==='orig'){delete S.st.ov[id];done()}
-  else if(a==='del'){S.st.sim=S.st.sim.filter(n=>n.id!==id);delete S.st.ov[id];done()}
-  else if(a==='csr'){delete S.st.sc[k];done()}
-});
-$('#out').onclick=()=>out();
-$('#lf').onsubmit=async e=>{
-  e.preventDefault();const b=$('#go');err('');b.disabled=true;b.textContent='Connexion…';
-  try{await start($('#u').value.trim(),$('#p').value)}catch(x){if(x.message!=='expired')err(x.message)}
-  b.disabled=false;b.textContent='Se connecter';
-};
-$('#u').value=localStorage.getItem('edu')||'';
-</script>
-</body>
+      $("#sheet").addEventListener("submit", (ev) => {
+        ev.preventDefault();
+        const sh = ev.currentTarget,
+          id = sh.dataset.id,
+          c = num($("#fc").value),
+          bad = (m) => ($("#fe").textContent = m);
+        if (ev.target.id === "cf") {
+          if (!(c >= 0)) return bad("Entre un coefficient valide.");
+          const k = sh.dataset.k,
+            s = calc().subs.find((x) => x.k === k);
+          c === s.coef0 ? delete S.st.sc[k] : (S.st.sc[k] = c);
+          return done();
+        }
+        const v = num($("#fv").value),
+          s = num($("#fs").value);
+        if (!(v >= 0) || !(s > 0) || !(c >= 0))
+          return bad(
+            "Vérifie la note, le barème (supérieur à 0) et le coefficient.",
+          );
+        const sm = S.st.sim.find((n) => n.id === id);
+        if (sm)
+          Object.assign(sm, {
+            v,
+            sur: s,
+            coef: c,
+            t: $("#ft").value.trim() || sm.t,
+          });
+        else if (id) {
+          const n0 = S.notes.find((n) => n.id === id),
+            o = { ...S.st.ov[id] };
+          [
+            ["v", v],
+            ["sur", s],
+            ["coef", c],
+          ].forEach(([k, x]) => (x === n0[k] ? delete o[k] : (o[k] = x)));
+          Object.keys(o).length ? (S.st.ov[id] = o) : delete S.st.ov[id];
+        } else {
+          const k = $("#fk").value;
+          S.st.sim.push({
+            id: "s" + Date.now(),
+            k,
+            p: S.P === "Y" ? S.cur : S.P,
+            t: $("#ft").value.trim() || "Note simulée",
+            d: new Date().toISOString().slice(0, 10),
+            v,
+            sur: s,
+            coef: c,
+            ns: false,
+            sim: true,
+            name: calc().subs.find((x) => x.k === k).name,
+          });
+          S.open.add(k);
+        }
+        done();
+      });
+      $("#sheet").addEventListener("click", (e) => {
+        if (e.target === e.currentTarget) e.currentTarget.close();
+      });
+      document.addEventListener("click", (e) => {
+        const t = e.target.closest("[data-a]");
+        if (!t) return;
+        const a = t.dataset.a,
+          id = t.dataset.id,
+          k = t.dataset.k;
+        if (a === "per") {
+          S.P = t.dataset.p;
+          render();
+        } else if (a === "tog") {
+          S.open.has(k) ? S.open.delete(k) : S.open.add(k);
+          render();
+        } else if (a === "new") note(null, k);
+        else if (a === "edit") note(id);
+        else if (a === "coef") coefSheet(k);
+        else if (a === "close") $("#sheet").close();
+        else if (a === "reset") {
+          if (confirm("Effacer toute la simulation ?")) {
+            S.st = { sim: [], ov: {}, sc: {} };
+            save();
+            render();
+          }
+        } else if (a === "toggle") {
+          const r = calc()
+            .subs.flatMap((s) => s.rows)
+            .find((x) => x.id === id);
+          S.st.ov[id] = { ...S.st.ov[id], off: !r.off };
+          done();
+        } else if (a === "orig") {
+          delete S.st.ov[id];
+          done();
+        } else if (a === "del") {
+          S.st.sim = S.st.sim.filter((n) => n.id !== id);
+          delete S.st.ov[id];
+          done();
+        } else if (a === "csr") {
+          delete S.st.sc[k];
+          done();
+        }
+      });
+      $("#out").onclick = () => out();
+      $("#lf").onsubmit = async (e) => {
+        e.preventDefault();
+        const b = $("#go");
+        err("");
+        b.disabled = true;
+        b.textContent = "Connexion…";
+        try {
+          await start($("#u").value.trim(), $("#p").value);
+        } catch (x) {
+          if (x.message !== "expired") err(x.message);
+        }
+        b.disabled = false;
+        b.textContent = "Se connecter";
+      };
+      $("#u").value = localStorage.getItem("edu") || "";
+    </script>
+  </body>
 </html>
