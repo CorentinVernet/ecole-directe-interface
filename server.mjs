@@ -60,18 +60,25 @@ http
         "Content-Type": r.headers.get("content-type") || "application/json",
         "Cache-Control": "no-store",
       };
-      for (const n of ["x-token", "2fa-token", "x-gtk"]) {
+      for (const n of ["x-token", "2fa-token"]) {
         const v = r.headers.get(n);
         if (v) out[n] = v;
       }
+
       const ck = r.headers
         .getSetCookie()
-        .map((c) => c.split(";")[0])
+        .map((c) => c.split(";")[0].trim())
         .filter((c) => c.includes("="));
+
       if (ck.length) {
         out["x-cookies"] = ck.join("; ");
-        const g = ck.find((c) => c.startsWith("GTK="));
-        if (g && !out["x-gtk"]) out["x-gtk"] = g.slice(4);
+
+        // Le X-Gtk doit correspondre à la valeur du cookie GTK.
+        const gtkCookie = ck.find((c) => /^GTK=/i.test(c));
+
+        if (gtkCookie) {
+          out["x-gtk"] = gtkCookie.slice(4);
+        }
       }
       res.writeHead(r.status, out);
       res.end(Buffer.from(await r.arrayBuffer()));
